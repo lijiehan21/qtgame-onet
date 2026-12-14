@@ -1111,8 +1111,12 @@
     if (tutorial.step >= LESSONS.length) closeTutorial();
   });
   $('rule').addEventListener('click', function () { openTutorial(false); });
+  // Esc 挂在 document 上：点完一步会把全部教学牌 disabled，焦点掉到 body，
+  // 挂在 #tutorial 上就收不到按键，完成一步后 Esc 关不掉教学
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && tutorial.open) { e.preventDefault(); closeTutorial(); }
+  });
   tutorialEl.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') { e.preventDefault(); closeTutorial(); }
     if (e.key !== 'Tab') return;
     var nodes = Array.prototype.filter.call(tutorialEl.querySelectorAll('button'), function (el) { return !el.hidden && !el.disabled && !el.classList.contains('gone'); });
     var first = nodes[0], last = nodes[nodes.length - 1];
