@@ -1834,7 +1834,8 @@
   // 切模式＝新开一局：正在打的时候先问一句，免得一键丢掉进度
   function setMode(next) {
     if (next === mode) return;
-    if (running && !window.confirm('切换模式会重开一局，确定吗？')) return;
+    // 有进度可丢才问：对局中，或开屏停在存档卡/失败卡上（那时 running 是 false，档却还在）
+    if ((running || loadGame()) && !window.confirm('切换模式会重开一局，确定吗？')) return;
     mode = next;
     try { localStorage.setItem(MODE_KEY, mode); } catch (e) {}
     paintMode();
