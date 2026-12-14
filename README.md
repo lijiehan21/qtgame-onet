@@ -20,6 +20,7 @@
 - 8 列 × 6 行共 48 块、24 对同图；盘外还有一圈空道，连线允许绕出去。
 - 两块同图之间拐弯不超过两次即可消掉，路径上不能压着别的牌。
 - 冰封块点第一下只是解封，这一下不算选中；解封后才按普通牌走。
+- 连不上时分两种：同图案被挡住会画红色虚线指出挡路的那块、短震一下、浮字「被挡住了」，然后清空选中，下一对要重新点两块；图案不同只浮字「图案不同」并切到后点的那块，不震。
 
 **计分**
 
@@ -60,6 +61,7 @@
 | 模块 | 状态 |
 |------|------|
 | 对局（`src/index.html`） | 可玩：一局五关，规则与关卡参数见上；合成音效与 BGM（各有开关）；整局存档续玩（盘面/冰冻/时间/分数/资源全存，TapTap 上同时写平台云存档） |
+| 界面 | 进页面是开始菜单，点「开始」才进教学或开始计时；「重开」先出确认遮罩，确认前进度不动，「结束」回菜单保留原局可继续。提示/洗牌在棋盘左侧，规则/设置在右侧，底部排「结束／暂停／重开」；暂停、看规则、看设置都停表并盖住棋盘。教学的五项练习在同一个固定盘面里完成，可跳过、可从规则重看，不计时不计分。3/6/9 连消出居中赞语与内嵌语音，服从音效开关与「减少动态效果」 |
 | 广告 | 提示/洗牌耗尽后可看广告各 +1（每局每种最多 2 次）；时间不足 15 秒时可看广告 +15 秒续时（每局最多 2 次）；时间到可看广告复活 30 秒（每关 1 次）。按群里「第三关过不去」的反馈加的，零广告仍可通关。TapTap 包走平台激励视频，官网与本地走 3 秒演示位（照 `qtgame-tycoon` 那套）。广告位已审核通过；`selected_space_id` 属账号数据，由 CI 登录后从后台读取并注入包体，不入库 |
 | 站点发布 | 已上线 onet.game.quanttide.com：打 tag（`v*`）→ OSS 桶 `qtgame-onet-site` → CDN（见 `.github/workflows/deploy-site.yml`） |
 | TapTap 上架 | App 1140579：`V-20261208`、`V-20261208-1`、`V-20261208-2`、`V-20261209` 已上线；v0.3.1 五关版已提审。打 `v*` tag 后 CI 完整走云端：恢复 CLI 登录态 → 上传 H5 包 → 建/复用草稿 → 绑主包 → 预检 → 立即提审，过审后平台自动发布；当前有版本审核中/待上线时跳过。广告位 id 由 CI 登录后从后台读取并注入包体。本机只留 `docs/intro/` 素材生成与一次性登录态配置 |
@@ -75,13 +77,14 @@ python3 -m http.server 8080 --directory src
 # Windows 上没有 python3 时用：python -m http.server 8080 --directory src
 # 打开 http://127.0.0.1:8080/
 
-npm ci                 # 装 playwright-core，只给素材与试玩器用
+npm ci                 # 装 playwright-core，只给素材、试玩器与回归测试用
+npm test               # 交互回归：tests/ux.mjs，55 项浏览器用例
 npm run playtest       # 玩法试玩器：三个水平的机器人打真游戏，详见 tests/README.md
 npm run intro          # 重出图标/宣传图/截图/录屏到 docs/intro/
 npm run intro:check    # 只核对素材规格，不动文件（CI 也跑这条）
 ```
 
-试玩器与素材脚本要本机有 Chrome（`CHROME_PATH` 可指定）与 ffmpeg。
+`npm test`、试玩器与素材脚本都要本机有 Chrome（`CHROME_PATH` 可指定），素材脚本还要 ffmpeg。
 
 ## 存档与开关
 
@@ -93,6 +96,7 @@ npm run intro:check    # 只核对素材规格，不动文件（CI 也跑这条�
 | `qtgame-onet-best` | 最高分 |
 | `qtgame-onet-muted` | 音效开关 |
 | `qtgame-onet-bgm` | BGM 开关 |
+| `qtgame-onet-tutorial-v1` | 教学看过（值为 `1` 时不再自动弹） |
 
 TapTap 运行时额外把整局存档写平台云存档（同名 `qtgame-onet-save`），开机先问云端，与本地按时间戳取新的一份。
 
@@ -106,6 +110,7 @@ qtgame-onet/
 ├── scripts/intro.mjs           图标/宣传图/实机截图/实机录屏生成与规格核对
 ├── scripts/pack-taptap.mjs     打 TapTap H5 包（根下只有一个 qtgame-onet/ 文件夹）
 ├── tests/playtest.mjs          玩法试玩器：三个水平的机器人打真游戏，出难度与阻力数字
+├── tests/ux.mjs                交互回归：菜单、教学、暂停、受阻反馈、存档恢复（npm test 跑它）
 ├── tests/README.md             试玩器怎么用、数字怎么读
 ├── docs/intro/                 TapTap 上架素材（规格见该目录 README）
 ├── .github/workflows/          deploy-site.yml（打 tag 发站 + 出 TapTap 包）
